@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Wire Desk — News, gathered</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFEEE5;
+    --paper-raised:#F8F7F1;
+    --ink:#182226;
+    --ink-soft:#3A4448;
+    --stone:#8A8879;
+    --hairline:#D9D7C8;
+    --teal:#1F6F5C;
+    --teal-dark:#134A3D;
+    --signal:#C4462B;
+    --font-serif:'Source Serif 4', Georgia, serif;
+    --font-mono:'IBM Plex Mono', ui-monospace, monospace;
+    --font-sans:'Inter', system-ui, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:var(--font-sans);
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* Masthead */
+  .masthead{
+    padding:2rem 1.5rem 1.25rem;
+    text-align:center;
+    border-bottom:3px solid var(--ink);
+  }
+  .masthead .kicker{
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--stone);
+    margin-bottom:0.5rem;
+  }
+  .masthead h1{
+    font-family:var(--font-serif);
+    font-weight:600;
+    font-size:clamp(2.2rem, 6vw, 3.4rem);
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .masthead .dateline{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--stone);
+    margin-top:0.6rem;
+    letter-spacing:0.04em;
+  }
+
+  /* Ticker */
+  .ticker-wrap{
+    background:var(--ink);
+    color:var(--paper);
+    overflow:hidden;
+    white-space:nowrap;
+    position:relative;
+    border-bottom:1px solid var(--ink);
+  }
+  .ticker-wrap .live-tag{
+    position:absolute;
+    left:0; top:0; bottom:0;
+    display:flex; align-items:center; gap:6px;
+    padding:0 14px;
+    background:var(--ink);
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.12em;
+    z-index:2;
+    box-shadow:12px 0 12px -6px var(--ink);
+  }
+  .live-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--signal);
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+  .ticker-track{
+    display:inline-flex;
+    padding-left:100%;
+    animation:scroll 60s linear infinite;
+    font-family:var(--font-mono);
+    font-size:13px;
+  }
+  .ticker-track span{
+    padding:10px 2.5rem 10px 90px;
+  }
+  @keyframes scroll{
+    0%{transform:translateX(0);}
+    100%{transform:translateX(-100%);}
+  }
+
+  /* Controls */
+  .controls{
+    max-width:1080px;
+    margin:0 auto;
+    padding:1.5rem 1.5rem 0.5rem;
+    display:flex;
+    flex-wrap:wrap;
+    gap:0.5rem;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .tabs{display:flex; flex-wrap:wrap; gap:0.4rem;}
+  .tab{
+    font-family:var(--font-mono);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:0.06em;
+    padding:6px 12px;
+    border:1px solid var(--hairline);
+    border-radius:3px;
+    background:var(--paper-raised);
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .tab.active{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+  .refresh-info{
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--stone);
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .refresh-info button{
+    font-family:var(--font-mono);
+    font-size:11px;
+    background:none;
+    border:1px solid var(--hairline);
+    border-radius:3px;
+    padding:5px 10px;
+    cursor:pointer;
+    color:var(--ink-soft);
+  }
+  .refresh-info button:hover{border-color:var(--teal);color:var(--teal-dark);}
+
+  /* Feed */
+  .feed{
+    max-width:1080px;
+    margin:0 auto;
+    padding:1rem 1.5rem 4rem;
+  }
+  .source-block{margin-bottom:2.5rem;}
+  .source-head{
+    display:flex;
+    align-items:baseline;
+    gap:0.6rem;
+    border-bottom:1px solid var(--ink);
+    padding-bottom:0.4rem;
+    margin-bottom:1rem;
+  }
+  .source-head .name{
+    font-family:var(--font-mono);
+    font-size:12px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    font-weight:500;
+    color:var(--ink);
+  }
+  .source-head .lean{
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:var(--stone);
+  }
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:1.25rem;
+  }
+  .card{
+    background:var(--paper-raised);
+    border:1px solid var(--hairline);
+    border-radius:4px;
+    padding:1rem 1.1rem;
+    display:flex;
+    flex-direction:column;
+    gap:0.5rem;
+    text-decoration:none;
+    color:inherit;
+    transition:border-color 0.15s;
+  }
+  .card:hover{border-color:var(--teal);}
+  .card .headline{
+    font-family:var(--font-serif);
+    font-size:17px;
+    line-height:1.35;
+    font-weight:600;
+    color:var(--ink);
+  }
+  .card .snippet{
+    font-size:13px;
+    line-height:1.5;
+    color:var(--ink-soft);
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .card .meta{
+    font-family:var(--font-mono);
+    font-size:10.5px;
+    color:var(--stone);
+    margin-top:auto;
+    padding-top:0.4rem;
+  }
+
+  .state-msg{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--stone);
+    padding:1rem 0;
+  }
+  .state-msg.error{color:var(--signal);}
+
+  footer{
+    max-width:1080px;
+    margin:0 auto;
+    padding:1.5rem 1.5rem 3rem;
+    border-top:1px solid var(--hairline);
+    font-family:var(--font-mono);
+    font-size:11px;
+    color:var(--stone);
+    line-height:1.7;
+  }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div class="kicker">Assembled from wire &amp; newsroom feeds</div>
+  <h1>The Wire Desk</h1>
+  <div class="dateline" id="dateline"></div>
+</div>
+
+<div class="ticker-wrap">
+  <div class="live-tag"><span class="live-dot"></span>LIVE</div>
+  <div class="ticker-track" id="tickerTrack">
+    <span>Loading headlines…</span>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="tabs" id="tabs"></div>
+  <div class="refresh-info">
+    <span id="lastUpdated">Fetching…</span>
+    <button id="refreshBtn">Refresh</button>
+  </div>
+</div>
+
+<div class="feed" id="feed"></div>
+
+<footer>
+  Sources are pulled live via public RSS feeds and span outlets across the political spectrum
+  — wire and public-service reporting (BBC, NPR, PBS NewsHour), international coverage
+  (Al Jazeera), and outlets with center-right/right editorial pages (WSJ, Fox News) — so no
+  single newsroom's framing is the only one you see. Headlines link out to the original
+  publisher; read past the headline before forming a view. This page does no editorializing
+  of its own — it only sorts and displays what the feeds publish.
+</footer>
+
+<script>
+const SOURCES = [
+  { name: "BBC — World",      lean: "international / center", category: "world",     url: "http://feeds.bbci.co.uk/news/world/rss.xml" },
+  { name: "BBC — Top Stories",lean: "international / center", category: "general",   url: "http://feeds.bbci.co.uk/news/rss.xml" },
+  { name: "NPR — News",       lean: "US / center-left",       category: "general",   url: "https://feeds.npr.org/1001/rss.xml" },
+  { name: "PBS NewsHour",     lean: "US / center",            category: "general",   url: "https://www.pbs.org/newshour/feeds/rss/headlines" },
+  { name: "Al Jazeera",       lean: "international",          category: "world",     url: "https://www.aljazeera.com/xml/rss/all.xml" },
+  { name: "The Hill",         lean: "US politics / center",   category: "politics",  url: "https://thehill.com/feed/" },
+  { name: "Fox News",         lean: "US / right",             category: "politics",  url: "http://feeds.foxnews.com/foxnews/latest" },
+  { name: "WSJ — World News", lean: "US / center-right",      category: "business",  url: "https://feeds.a.dj.com/rss/RSSWorldNews.xml" }
+];
+
+const CATEGORIES = ["all", "world", "politics", "business", "general"];
+let activeCategory = "all";
+let cache = {};
+
+function timeAgo(dateStr){
+  const d = new Date(dateStr);
+  if(isNaN(d)) return "";
+  const mins = Math.floor((Date.now() - d.getTime()) / 60000);
+  if(mins < 1) return "just now";
+  if(mins < 60) return mins + "m ago";
+  const hrs = Math.floor(mins/60);
+  if(hrs < 24) return hrs + "h ago";
+  return Math.floor(hrs/24) + "d ago";
+}
+
+function stripHtml(html){
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html || "";
+  return (tmp.textContent || tmp.innerText || "").trim();
+}
+
+function buildTabs(){
+  const wrap = document.getElementById("tabs");
+  wrap.innerHTML = "";
+  CATEGORIES.forEach(cat => {
+    const b = document.createElement("div");
+    b.className = "tab" + (cat === activeCategory ? " active" : "");
+    b.textContent = cat;
+    b.onclick = () => { activeCategory = cat; buildTabs(); render(); };
+    wrap.appendChild(b);
+  });
+}
+
+async function fetchSource(src){
+  const api = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(src.url);
+  const res = await fetch(api);
+  if(!res.ok) throw new Error("fetch failed");
+  const data = await res.json();
+  if(data.status !== "ok") throw new Error("feed error");
+  return data.items.slice(0, 6).map(it => ({
+    title: it.title,
+    link: it.link,
+    snippet: stripHtml(it.description).slice(0, 160),
+    date: it.pubDate
+  }));
+}
+
+async function loadAll(){
+  document.getElementById("lastUpdated").textContent = "Fetching…";
+  const results = await Promise.allSettled(SOURCES.map(fetchSource));
+  cache = {};
+  results.forEach((r, i) => {
+    cache[SOURCES[i].name] = r.status === "fulfilled" ? r.value : null;
+  });
+  document.getElementById("lastUpdated").textContent = "Updated " + new Date().toLocaleTimeString();
+  buildTicker();
+  render();
+}
+
+function buildTicker(){
+  const items = [];
+  SOURCES.forEach(src => {
+    const arts = cache[src.name];
+    if(arts && arts[0]) items.push(src.name.toUpperCase() + ": " + arts[0].title);
+  });
+  const track = document.getElementById("tickerTrack");
+  track.innerHTML = "";
+  if(items.length === 0){
+    track.innerHTML = "<span>No headlines available right now.</span>";
+    return;
+  }
+  const doubled = items.concat(items);
+  doubled.forEach(t => {
+    const span = document.createElement("span");
+    span.textContent = t;
+    track.appendChild(span);
+  });
+}
+
+function render(){
+  const feed = document.getElementById("feed");
+  feed.innerHTML = "";
+  const visibleSources = SOURCES.filter(s => activeCategory === "all" || s.category === activeCategory);
+
+  if(visibleSources.every(s => !cache[s.name])){
+    feed.innerHTML = '<div class="state-msg">No data loaded yet.</div>';
+  }
+
+  visibleSources.forEach(src => {
+    const arts = cache[src.name];
+    const block = document.createElement("div");
+    block.className = "source-block";
+
+    const head = document.createElement("div");
+    head.className = "source-head";
+    head.innerHTML = `<span class="name">${src.name}</span><span class="lean">· ${src.lean}</span>`;
+    block.appendChild(head);
+
+    if(!arts){
+      const msg = document.createElement("div");
+      msg.className = "state-msg error";
+      msg.textContent = "Couldn't load this feed right now.";
+      block.appendChild(msg);
+      feed.appendChild(block);
+      return;
+    }
+
+    const cards = document.createElement("div");
+    cards.className = "cards";
+    arts.forEach(a => {
+      const card = document.createElement("a");
+      card.className = "card";
+      card.href = a.link;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+      card.innerHTML = `
+        <div class="headline">${a.title}</div>
+        <div class="snippet">${a.snippet}</div>
+        <div class="meta">${timeAgo(a.date)}</div>
+      `;
+      cards.appendChild(card);
+    });
+    block.appendChild(cards);
+    feed.appendChild(block);
+  });
+}
+
+document.getElementById("dateline").textContent = new Date().toLocaleDateString(undefined, {
+  weekday: "long", year: "numeric", month: "long", day: "numeric"
+});
+document.getElementById("refreshBtn").onclick = loadAll;
+
+buildTabs();
+loadAll();
+setInterval(loadAll, 15 * 60 * 1000);
+</script>
+
+</body>
+</html>
